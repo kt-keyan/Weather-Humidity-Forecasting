@@ -1,16 +1,16 @@
 # 🌦️ Weather Humidity Forecasting using SARIMAX
 
-A time series forecasting project that predicts **humidity levels for the next 100 days** using a SARIMAX model. The project applies statistical stationarity testing, automated parameter selection via `auto_arima`, and produces a forecast with confidence intervals visualised as a plot.
+A time series forecasting project that predicts humidity levels for the next 100 days using historical weather data. Built using SARIMAX with automated parameter selection via auto_arima.
 
 ---
 
-## 📌 Problem Statement
+## Problem Statement
 
-Humidity forecasting is critical for agriculture, urban planning, and climate monitoring. This project builds a robust seasonal time series model to predict future humidity from historical weather data, helping anticipate trends and plan accordingly.
+Predict future humidity levels using historical weather data to understand trends and seasonal patterns.
 
 ---
 
-## 📂 Dataset
+## Dataset
 
 - **File**: `weather_data.csv`
 - **Columns**: `date`, `humidity`
@@ -18,56 +18,92 @@ Humidity forecasting is critical for agriculture, urban planning, and climate mo
 
 ---
 
-## ⚙️ Workflow
+## Workflow
 
 ### 1. Data Loading & Preprocessing
 - Loaded weather data from CSV and parsed the `date` column as datetime
 - Set `date` as the index for time series operations
+- Handled missing values using time-based interpolation
 
-### 2. Stationarity Testing — ADF Test
-- Applied the **Augmented Dickey-Fuller (ADF)** test to check whether the humidity series is stationary
-- If p-value > 0.05 → data is non-stationary → applied first-order differencing before modelling
+### 2. Exploratory Data Analysis
+- Computed basic statistics (mean, std, min, max)
+- Plotted full historical humidity trend
+- Visualised distribution with mean and median markers
 
-### 3. Automated Parameter Selection — auto_arima
-- Used `pmdarima`'s `auto_arima` with stepwise search to find the optimal SARIMA parameters:
-  - Non-seasonal: p (0–3), d=1, q (0–3)
-  - Seasonal: P=0, D=1, m=12 (monthly seasonality)
-- Printed the best model summary with AIC score
+### 3. Seasonal Decomposition
+- Decomposed the series into Trend, Seasonality, and Residuals using an additive model
+- Identified repeating seasonal cycles and long-term trend direction
 
-### 4. Model Fitting — SARIMAX
-- Fitted a **SARIMAX** model using the optimal parameters from `auto_arima`
-- Enforced stationarity and invertibility constraints disabled for flexibility
+### 4. Stationarity Testing — ADF Test
+- Applied the Augmented Dickey-Fuller (ADF) test to check for a unit root
+- p-value > 0.05 → non-stationary → applied first-order differencing
+- Confirmed stationarity after differencing before modelling
 
-### 5. Forecasting & Visualisation
-- Generated a **100-day ahead forecast** with predicted mean values
-- Plotted historical humidity alongside the forecast and **confidence interval band** (shaded region)
-- Saved the output plot as `one.png`
+### 5. Train / Test Split
+- Split data 80% train / 20% test to evaluate model on unseen data
+
+### 6. Automated Parameter Selection — auto_arima
+- Used `pmdarima`'s `auto_arima` with stepwise search
+- Parameters searched: p (1–3), d=1, q (1–3), seasonal m=12, D=1
+- Best model selected based on lowest AIC score
+
+### 7. SARIMAX Model Training
+- Fitted SARIMAX using the best parameters from auto_arima
+- Trained on the 80% training split first for evaluation
+
+### 8. Model Evaluation
+- Predicted on the 20% held-out test set
+- Evaluated using **RMSE** and **MAE**
+- Model also selected using **AIC score** during auto_arima — lower AIC = better fit
+
+### 9. 100-Day Forecast
+- Retrained on the full dataset for maximum accuracy
+- Generated 100-day ahead forecast with 95% confidence intervals
 
 ---
 
-## 🛠️ Tech Stack
+## Output
+
+- Generated a 100-day humidity forecast using SARIMAX
+- Forecast shows seasonal patterns with gradual variation over time
+- Confidence interval widens over longer horizons, correctly reflecting increasing uncertainty
+- Four plots saved: EDA overview, seasonal decomposition, test evaluation, and final forecast
+
+---
+
+## Model Evaluation
+
+| Metric | Description |
+|--------|-------------|
+| RMSE | Root Mean Squared Error on 20% test set |
+| MAE | Mean Absolute Error on 20% test set |
+| AIC | Used by auto_arima for model selection — lower is better |
+
+---
+
+## Key Learnings
+
+- Time series data often requires differencing to achieve stationarity before modelling
+- Seasonal patterns significantly affect forecasting accuracy — ignoring them leads to poor predictions
+- auto_arima simplifies parameter tuning but understanding each parameter still matters
+- Confidence intervals widen over time — a reminder that long-range forecasts carry more uncertainty
+
+---
+
+## Tech Stack
 
 | Tool | Purpose |
 |------|---------|
 | Python | Core language |
 | Pandas | Data loading & time series indexing |
-| statsmodels | ADF test & SARIMAX model |
+| statsmodels | ADF test, seasonal decomposition & SARIMAX |
 | pmdarima | auto_arima for automated parameter search |
-| Matplotlib | Time series & forecast visualisation |
+| scikit-learn | RMSE & MAE evaluation metrics |
+| Matplotlib | Visualisation |
 
 ---
 
-## 📊 Output
-
-- **Best SARIMAX model** selected automatically with optimal (p,d,q)(P,D,Q)m parameters
-- **100-day humidity forecast** with:
-  - Historical trend line
-  - Predicted mean line
-  - Confidence interval shaded band
-
----
-
-## 🚀 How to Run
+## How to Run
 
 ```bash
 # 1. Clone the repo
@@ -75,33 +111,36 @@ git clone https://github.com/kt-keyan/Weather-Humidity-Forecasting.git
 cd weather-humidity-forecasting
 
 # 2. Install dependencies
-pip install pandas matplotlib statsmodels pmdarima
+pip install pandas matplotlib statsmodels pmdarima scikit-learn
 
 # 3. Add your dataset
 # Place weather_data.csv in the project folder
 
 # 4. Run the notebook
-jupyter notebook wether.ipynb
+jupyter notebook weather_humidity_forecasting.ipynb
 ```
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 weather-humidity-forecasting/
 │
-├── wether.ipynb          # Main forecasting notebook
-├── weather_data.csv      # Input dataset
-├── one.png               # Output forecast plot
+├── weather_humidity_forecasting.ipynb   # Main forecasting notebook
+├── weather_data.csv                     # Input dataset
+├── humidity_eda.png                     # EDA plot
+├── seasonal_decomposition.png           # Decomposition plot
+├── test_evaluation.png                  # Test set prediction plot
+├── humidity_forecast.png                # Final 100-day forecast plot
 └── README.md
 ```
 
 ---
 
-## 👤 Author
+## Author
 
-**Karthikeyan K**  
-B.Tech — AI & Data Science, Annai Mira College of Engineering and Technology  
-📧 karthikeyank00118@gmail.com  
+**Karthikeyan K**
+B.Tech — AI & Data Science, Annai Mira College of Engineering and Technology
+📧 karthikeyank00118@gmail.com
 🔗 [LinkedIn](https://www.linkedin.com/in/karthi-keyan-3b44a32a8/) | [GitHub](https://github.com/kt-keyan)
